@@ -18,9 +18,13 @@ class SalawatAlarmReceiver : BroadcastReceiver() {
       return
     }
 
-    // Chain the next top-of-hour (:00) reminder immediately with a 60s guard against early clock wakeups
+    // Chain the next top-of-hour (:00) reminder inside the active window with a 60s guard against early clock wakeups
     notificationManager.scheduleHourlySalawatReminder(minDelayMillis = 60_000L)
     com.example.core.widgets.HomeScreenWidgetHelper.updateAllHomeWidgets(context)
+
+    if (!notificationManager.shouldSpeakSalawatAt()) {
+      return
+    }
 
     val isArabic = notificationManager.isSavedArabic()
     notificationManager.sendSalawatNotification(isArabic)

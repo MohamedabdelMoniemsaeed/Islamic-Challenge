@@ -86,6 +86,11 @@
             android:exported="false" />
 
         <receiver
+            android:name=".core.notification.SunnahReminderReceiver"
+            android:enabled="true"
+            android:exported="false" />
+
+        <receiver
             android:name=".core.widgets.PrayerTimesWidgetProvider"
             android:exported="true"
             android:label="@string/shortcut_prayer_short">

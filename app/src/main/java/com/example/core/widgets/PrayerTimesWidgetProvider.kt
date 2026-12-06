@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -21,6 +22,7 @@ import com.example.core.adhan.QiblahCalculator
 import com.example.core.notification.AppNotificationManager
 import com.example.ui.navigation.Routes
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
@@ -64,6 +66,10 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
 
   companion object {
     const val ACTION_REFRESH_WIDGET = "com.example.action.REFRESH_PRAYER_WIDGET"
+
+    private val COLOR_GOLD_DARK_TEXT = Color.parseColor("#1E1605")
+    private val COLOR_ROW_NAME = Color.parseColor("#F2F7F5")
+    private val COLOR_WHITE = Color.parseColor("#FFFFFF")
 
     fun updateAllWidgets(context: Context) {
       try {
@@ -120,10 +126,12 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
         timeZoneId = city.timeZoneId,
         nowMillis = nowMillis
       )
-      val locale = if (isAr) Locale("ar") else Locale.US
-      val gregorian = SimpleDateFormat("EEE d MMM", locale).apply {
-        timeZone = TimeZone.getTimeZone(city.timeZoneId)
-      }.format(Date(nowMillis))
+      val gregorian = formatGregorianDate(
+        isArabic = isAr,
+        timeZoneId = city.timeZoneId,
+        nowMillis = nowMillis,
+        compact = tier == PrayerWidgetLayoutTier.COMPACT
+      )
 
       val bearing = QiblahCalculator.calculateQiblahBearing(city.latitude, city.longitude)
       val bearingInt = bearing.roundToInt()
@@ -154,75 +162,79 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
       views.setChronometerCountDown(R.id.widget_countdown_chrono, true)
       views.setChronometer(R.id.widget_countdown_chrono, chronoBase, null, true)
 
+      val nextName = if (isAr) next.prayer.arName else next.prayer.enName
       if (tier == PrayerWidgetLayoutTier.MINI) {
-        val nextName = if (isAr) next.prayer.arName else next.prayer.enName
         views.setTextViewText(R.id.widget_mini_prayer_name, nextName)
         views.setTextViewText(R.id.widget_mini_prayer_time, next.getTimeString(isAr))
         return views
       }
 
       // Common fields across COMPACT, MEDIUM, EXPANDED
-      views.setTextViewText(R.id.widget_city_hijri, "$cityTitle • $hijri")
       views.setOnClickPendingIntent(R.id.widget_refresh_btn, refreshIntent)
+      views.setTextViewText(R.id.widget_city_name, cityTitle)
+      views.setTextViewText(R.id.widget_date_label, gregorian)
+      views.setTextViewText(R.id.widget_next_prayer_name_hero, nextName)
 
-      val nextLabel = if (isAr) {
-        val tomorrowTag = if (next.isTomorrow) " (غداً)" else ""
-        if (tier == PrayerWidgetLayoutTier.COMPACT) "القادمة: ${next.prayer.arName}$tomorrowTag"
-        else "الصلاة القادمة: ${next.prayer.arName}$tomorrowTag"
+      val prefixText = if (isAr) {
+        if (next.isTomorrow) "غداً بعد" else "بعد"
       } else {
-        val tomorrowTag = if (next.isTomorrow) " (Tmrw)" else ""
-        "Next: ${next.prayer.enName}$tomorrowTag"
+        if (next.isTomorrow) "Tmrw in" else "in"
       }
-      views.setTextViewText(R.id.widget_next_prayer_label, nextLabel)
-      views.setTextViewText(R.id.widget_next_prayer_time, next.getTimeString(isAr))
-
-      val qiblahText = if (isAr) "القبلة $bearingInt° ($dirLabel)" else "Qiblah $bearingInt° ($dirLabel)"
-      views.setTextViewText(R.id.widget_qiblah_badge, qiblahText)
+      views.setTextViewText(R.id.widget_countdown_prefix, prefixText)
 
       if (tier == PrayerWidgetLayoutTier.COMPACT) {
-        views.setTextViewText(R.id.widget_countdown_prefix, if (isAr) "متبقي: " else "Left: ")
+        views.setTextViewText(R.id.widget_next_prayer_time, next.getTimeString(isAr))
         return views
       }
 
+      // Header for MEDIUM & EXPANDED schedule panel
+      views.setTextViewText(
+        R.id.widget_header_title,
+        if (isAr) "مواقيت الصلاة" else "Prayer Times"
+      )
+
       // Bind all 6 prayers (including Sunrise) for MEDIUM and EXPANDED
-      fun bindSlot(prayer: PrayerName, boxId: Int, nameId: Int, timeId: Int, includeAmPm: Boolean) {
+      fun bindSlot(
+        prayer: PrayerName,
+        boxId: Int,
+        iconId: Int,
+        nameId: Int,
+        timeId: Int,
+        defaultIconRes: Int
+      ) {
         val item = schedule.todayPrayers.firstOrNull { it.prayer == prayer } ?: return
         val baseName = if (isAr) prayer.arName else prayer.enName
-        val alertEnabled = prayer != PrayerName.SUNRISE && prefs.getBoolean("alert_${prayer.name}", true)
-        val displayName = if (tier == PrayerWidgetLayoutTier.EXPANDED && alertEnabled) {
-          "$baseName 🔔"
-        } else {
-          baseName
-        }
-        views.setTextViewText(nameId, displayName)
-        val rawTime = item.getTimeString(isAr)
-        val formattedTime = if (includeAmPm) {
-          rawTime
-        } else {
-          rawTime.replace(" ص", "").replace(" م", "").replace(" AM", "").replace(" PM", "")
-        }
-        views.setTextViewText(timeId, formattedTime)
+        views.setTextViewText(nameId, baseName)
+        views.setTextViewText(timeId, item.getTimeString(isAr))
 
         val isHighlighted = item.isNext || (!next.isTomorrow && next.prayer == prayer)
-        views.setInt(
-          boxId,
-          "setBackgroundResource",
-          if (isHighlighted) R.drawable.widget_pill_highlight else R.drawable.widget_tile_bg
-        )
+        if (isHighlighted) {
+          views.setInt(boxId, "setBackgroundResource", R.drawable.widget_gold_pill_bg)
+          views.setTextColor(nameId, COLOR_GOLD_DARK_TEXT)
+          views.setTextColor(timeId, COLOR_GOLD_DARK_TEXT)
+          views.setImageViewResource(iconId, R.drawable.ic_prayer_mosque_gold)
+          views.setInt(iconId, "setColorFilter", COLOR_GOLD_DARK_TEXT)
+        } else {
+          views.setInt(boxId, "setBackgroundResource", 0)
+          views.setTextColor(nameId, COLOR_ROW_NAME)
+          views.setTextColor(timeId, COLOR_WHITE)
+          views.setImageViewResource(iconId, defaultIconRes)
+          views.setInt(iconId, "setColorFilter", COLOR_WHITE)
+        }
       }
 
-      val showAmPm = tier == PrayerWidgetLayoutTier.EXPANDED
-      bindSlot(PrayerName.FAJR, R.id.widget_fajr_box, R.id.widget_fajr_name, R.id.widget_fajr_time, showAmPm)
-      bindSlot(PrayerName.SUNRISE, R.id.widget_sunrise_box, R.id.widget_sunrise_name, R.id.widget_sunrise_time, showAmPm)
-      bindSlot(PrayerName.DHUHR, R.id.widget_dhuhr_box, R.id.widget_dhuhr_name, R.id.widget_dhuhr_time, showAmPm)
-      bindSlot(PrayerName.ASR, R.id.widget_asr_box, R.id.widget_asr_name, R.id.widget_asr_time, showAmPm)
-      bindSlot(PrayerName.MAGHRIB, R.id.widget_maghrib_box, R.id.widget_maghrib_name, R.id.widget_maghrib_time, showAmPm)
-      bindSlot(PrayerName.ISHA, R.id.widget_isha_box, R.id.widget_isha_name, R.id.widget_isha_time, showAmPm)
+      bindSlot(PrayerName.FAJR, R.id.widget_fajr_box, R.id.widget_fajr_icon, R.id.widget_fajr_name, R.id.widget_fajr_time, R.drawable.ic_prayer_fajr)
+      bindSlot(PrayerName.SUNRISE, R.id.widget_sunrise_box, R.id.widget_sunrise_icon, R.id.widget_sunrise_name, R.id.widget_sunrise_time, R.drawable.ic_prayer_sunrise)
+      bindSlot(PrayerName.DHUHR, R.id.widget_dhuhr_box, R.id.widget_dhuhr_icon, R.id.widget_dhuhr_name, R.id.widget_dhuhr_time, R.drawable.ic_prayer_dhuhr)
+      bindSlot(PrayerName.ASR, R.id.widget_asr_box, R.id.widget_asr_icon, R.id.widget_asr_name, R.id.widget_asr_time, R.drawable.ic_prayer_asr)
+      bindSlot(PrayerName.MAGHRIB, R.id.widget_maghrib_box, R.id.widget_maghrib_icon, R.id.widget_maghrib_name, R.id.widget_maghrib_time, R.drawable.ic_prayer_maghrib)
+      bindSlot(PrayerName.ISHA, R.id.widget_isha_box, R.id.widget_isha_icon, R.id.widget_isha_name, R.id.widget_isha_time, R.drawable.ic_prayer_isha)
 
       if (tier == PrayerWidgetLayoutTier.EXPANDED) {
         val methodLabel = if (isAr) method.nameAr else method.nameEn
-        views.setTextViewText(R.id.widget_method_gregorian, "$gregorian • $methodLabel")
-        views.setTextViewText(R.id.widget_countdown_prefix, if (isAr) "متبقي على الأذان: " else "Time left: ")
+        views.setTextViewText(R.id.widget_hijri_method, "$hijri • $methodLabel")
+        val qiblahText = if (isAr) "القبلة $bearingInt° ($dirLabel)" else "Qiblah $bearingInt° ($dirLabel)"
+        views.setTextViewText(R.id.widget_qiblah_badge, qiblahText)
         views.setTextViewText(R.id.widget_adhkar_btn_label, if (isAr) "الأذكار" else "Adhkar")
         views.setTextViewText(R.id.widget_quiz_btn_label, if (isAr) "التحدي" else "Quiz")
 
@@ -238,6 +250,34 @@ class PrayerTimesWidgetProvider : AppWidgetProvider() {
       }
 
       return views
+    }
+
+    private fun formatGregorianDate(
+      isArabic: Boolean,
+      timeZoneId: String,
+      nowMillis: Long,
+      compact: Boolean
+    ): String {
+      val tz = TimeZone.getTimeZone(timeZoneId)
+      if (!isArabic) {
+        val pattern = if (compact) "EEE, d MMM" else "EEE, d MMM yyyy"
+        return SimpleDateFormat(pattern, Locale.US).apply { timeZone = tz }.format(Date(nowMillis))
+      }
+      val cal = Calendar.getInstance(tz).apply { timeInMillis = nowMillis }
+      val daysAr = arrayOf("", "الأحد", "الإثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
+      val monthsAr = arrayOf(
+        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
+        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
+      )
+      val dayOfWeek = daysAr.getOrElse(cal.get(Calendar.DAY_OF_WEEK)) { "" }
+      val dayOfMonth = cal.get(Calendar.DAY_OF_MONTH)
+      val monthName = monthsAr.getOrElse(cal.get(Calendar.MONTH)) { "" }
+      val year = cal.get(Calendar.YEAR)
+      return if (compact) {
+        "$dayOfWeek $dayOfMonth $monthName"
+      } else {
+        "$dayOfWeek $dayOfMonth $monthName $year"
+      }
     }
 
     private fun createRoutePendingIntent(

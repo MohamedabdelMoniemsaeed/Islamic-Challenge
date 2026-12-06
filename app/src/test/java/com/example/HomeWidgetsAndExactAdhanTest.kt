@@ -120,6 +120,19 @@ class HomeWidgetsAndExactAdhanTest {
         assertEquals(tier.layoutRes, views.layoutId)
         val inflated = views.apply(context, host)
         assertNotNull("Failed to inflate ${tier.name}", inflated)
+
+        if (tier == PrayerWidgetLayoutTier.MEDIUM || tier == PrayerWidgetLayoutTier.EXPANDED) {
+          val cityView = inflated.findViewById<android.widget.TextView>(R.id.widget_city_name)
+          val dateView = inflated.findViewById<android.widget.TextView>(R.id.widget_date_label)
+          val heroView = inflated.findViewById<android.widget.TextView>(R.id.widget_next_prayer_name_hero)
+          val headerView = inflated.findViewById<android.widget.TextView>(R.id.widget_header_title)
+          val fajrTimeView = inflated.findViewById<android.widget.TextView>(R.id.widget_fajr_time)
+          assertTrue(cityView.text.isNotBlank())
+          assertTrue(dateView.text.isNotBlank())
+          assertTrue(heroView.text.isNotBlank())
+          assertEquals(if (isAr) "مواقيت الصلاة" else "Prayer Times", headerView.text.toString())
+          assertTrue(fajrTimeView.text.isNotBlank())
+        }
       }
     }
   }

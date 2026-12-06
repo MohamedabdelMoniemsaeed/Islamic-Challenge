@@ -2,19 +2,26 @@ package com.example.core.adhan
 
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
 import android.media.RingtoneManager
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
+import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import com.example.MainActivity
 import com.example.R
 import com.example.core.notification.AppNotificationManager
@@ -38,6 +45,9 @@ class AdhanForegroundService : Service() {
   private var mediaPlayer: MediaPlayer? = null
   private var wakeLock: PowerManager.WakeLock? = null
   private var audioFocusRequest: AudioFocusRequest? = null
+  private var volumeReceiver: BroadcastReceiver? = null
+  private var mediaSession: MediaSession? = null
+  private var playbackStartedAtElapsedMs: Long = 0L
 
   private val audioManager by lazy {
     getSystemService(Context.AUDIO_SERVICE) as? AudioManager
@@ -176,6 +186,7 @@ class AdhanForegroundService : Service() {
     playbackJob?.cancel()
     releaseMediaPlayer()
     acquireWakeLock()
+    registerHardwareVolumeStopControls()
 
     val prefs = getSharedPreferences("prayer_times_prefs", Context.MODE_PRIVATE)
     val savedMuadhinId = prefs.getString("selected_muadhin_id", null)
@@ -288,6 +299,7 @@ class AdhanForegroundService : Service() {
   }
 
   private fun stopPlaybackAndService(postReminderAfter: Boolean) {
+    unregisterHardwareVolumeStopControls()
     playbackJob?.cancel()
     playbackJob = null
     releaseMediaPlayer()
@@ -299,6 +311,115 @@ class AdhanForegroundService : Service() {
     if (!postReminderAfter) {
       stopSelf()
     }
+  }
+
+  private fun registerHardwareVolumeStopControls() {
+    isAdhanPlaying = true
+    playbackStartedAtElapsedMs = SystemClock.elapsedRealtime()
+    if (volumeReceiver == null) {
+      val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+          if (intent?.action != ACTION_VOLUME_CHANGED) return
+          if (!isAdhanPlaying) return
+          if (SystemClock.elapsedRealtime() - playbackStartedAtElapsedMs < VOLUME_CHANGE_GRACE_MS) return
+
+          val streamType = intent.getIntExtra(EXTRA_VOLUME_STREAM_TYPE, -1)
+          if (streamType != -1 &&
+            streamType != AudioManager.STREAM_MUSIC &&
+            streamType != AudioManager.STREAM_ALARM &&
+            streamType != AudioManager.STREAM_RING &&
+            streamType != AudioManager.STREAM_NOTIFICATION
+          ) {
+            return
+          }
+          val newValue = intent.getIntExtra(EXTRA_VOLUME_STREAM_VALUE, -1)
+          val prevValue = intent.getIntExtra(EXTRA_PREV_VOLUME_STREAM_VALUE, -1)
+          if (newValue != -1 && prevValue != -1 && newValue == prevValue) {
+            return
+          }
+          stopPlaybackAndService(postReminderAfter = false)
+        }
+      }
+      volumeReceiver = receiver
+      try {
+        ContextCompat.registerReceiver(
+          this,
+          receiver,
+          IntentFilter(ACTION_VOLUME_CHANGED),
+          ContextCompat.RECEIVER_EXPORTED
+        )
+      } catch (_: Throwable) {
+        volumeReceiver = null
+      }
+    }
+
+    try {
+      mediaSession?.release()
+      val session = MediaSession(this, "IslamicChallengeAdhanSession").apply {
+        setCallback(object : MediaSession.Callback() {
+          override fun onPause() {
+            stopPlaybackAndService(postReminderAfter = false)
+          }
+
+          override fun onStop() {
+            stopPlaybackAndService(postReminderAfter = false)
+          }
+
+          override fun onMediaButtonEvent(mediaButtonIntent: Intent): Boolean {
+            val keyEvent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+              mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent::class.java)
+            } else {
+              @Suppress("DEPRECATION")
+              mediaButtonIntent.getParcelableExtra(Intent.EXTRA_KEY_EVENT)
+            }
+            if (keyEvent?.action == KeyEvent.ACTION_DOWN) {
+              when (keyEvent.keyCode) {
+                KeyEvent.KEYCODE_VOLUME_UP,
+                KeyEvent.KEYCODE_VOLUME_DOWN,
+                KeyEvent.KEYCODE_HEADSETHOOK,
+                KeyEvent.KEYCODE_MEDIA_PAUSE,
+                KeyEvent.KEYCODE_MEDIA_STOP,
+                KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                  stopPlaybackAndService(postReminderAfter = false)
+                  return true
+                }
+              }
+            }
+            return super.onMediaButtonEvent(mediaButtonIntent)
+          }
+        })
+        setPlaybackState(
+          PlaybackState.Builder()
+            .setActions(
+              PlaybackState.ACTION_STOP or
+                PlaybackState.ACTION_PAUSE or
+                PlaybackState.ACTION_PLAY_PAUSE
+            )
+            .setState(PlaybackState.STATE_PLAYING, 0L, 1.0f)
+            .build()
+        )
+        isActive = true
+      }
+      mediaSession = session
+    } catch (_: Throwable) {}
+  }
+
+  private fun unregisterHardwareVolumeStopControls() {
+    isAdhanPlaying = false
+    volumeReceiver?.let { receiver ->
+      try {
+        unregisterReceiver(receiver)
+      } catch (_: Throwable) {}
+    }
+    volumeReceiver = null
+
+    mediaSession?.let { session ->
+      try {
+        session.isActive = false
+        session.release()
+      } catch (_: Throwable) {}
+    }
+    mediaSession = null
   }
 
   private fun acquireWakeLock() {
@@ -366,6 +487,7 @@ class AdhanForegroundService : Service() {
   }
 
   override fun onDestroy() {
+    unregisterHardwareVolumeStopControls()
     playbackJob?.cancel()
     releaseMediaPlayer()
     abandonAudioFocus()
@@ -384,5 +506,28 @@ class AdhanForegroundService : Service() {
     const val EXTRA_PRAYER_ID = "extra_prayer_id"
     const val EXTRA_IS_ARABIC = "extra_is_arabic"
     const val NOTIFICATION_ID_ADHAN_SERVICE = 5100
+
+    private const val ACTION_VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+    private const val EXTRA_VOLUME_STREAM_TYPE = "android.media.EXTRA_VOLUME_STREAM_TYPE"
+    private const val EXTRA_VOLUME_STREAM_VALUE = "android.media.EXTRA_VOLUME_STREAM_VALUE"
+    private const val EXTRA_PREV_VOLUME_STREAM_VALUE = "android.media.EXTRA_PREV_VOLUME_STREAM_VALUE"
+    private const val VOLUME_CHANGE_GRACE_MS = 250L
+
+    @Volatile
+    var isAdhanPlaying: Boolean = false
+      private set
+
+    fun stopIfPlaying(context: Context): Boolean {
+      if (!isAdhanPlaying) return false
+      return try {
+        val intent = Intent(context, AdhanForegroundService::class.java).apply {
+          action = ACTION_STOP_ADHAN
+        }
+        context.startService(intent)
+        true
+      } catch (_: Throwable) {
+        false
+      }
+    }
   }
 }

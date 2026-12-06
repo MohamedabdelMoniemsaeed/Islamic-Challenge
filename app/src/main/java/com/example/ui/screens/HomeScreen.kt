@@ -23,7 +23,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
 import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Calculate
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.NightsStay
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -93,6 +97,10 @@ fun HomeScreen(
   onNavigateToSettings: () -> Unit,
   onNavigateToPrayerTimes: () -> Unit = {},
   onNavigateToAdhkarTasbih: () -> Unit = {},
+  onNavigateToLearnWuduPrayer: () -> Unit = {},
+  onNavigateToPrayerTracker: () -> Unit = {},
+  onNavigateToZakatCalculator: () -> Unit = {},
+  onNavigateToSunnahReminders: () -> Unit = {},
   onPurchaseLifeline: (LifelineType) -> Unit = {},
   onDismissInAppBanner: () -> Unit = {}
 ) {
@@ -173,6 +181,47 @@ fun HomeScreen(
               onClick = { showLifelineStore = true }
             )
           }
+        }
+
+        // 3b. Learn Wudu & Prayer Video Guide Banner
+        item {
+          WuduPrayerHomeBanner(
+            isArabic = isAr,
+            onClick = onNavigateToLearnWuduPrayer
+          )
+        }
+
+        // 3c. Worship Tools Row: Daily Prayer Log & Qada + Zakat & Sadaqah Calculator
+        item {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+          ) {
+            HomeQuickCompanionTile(
+              title = if (isAr) "سجل الصلاة والفوائت" else "Prayer & Qada Log",
+              subtitle = if (isAr) "متابعة الصلوات وقضاء الفوائت" else "Daily log & missed tracker",
+              icon = Icons.Filled.CheckCircle,
+              testTag = "home_prayer_tracker_btn",
+              modifier = Modifier.weight(1f),
+              onClick = onNavigateToPrayerTracker
+            )
+            HomeQuickCompanionTile(
+              title = if (isAr) "الزكاة والصدقات" else "Zakat & Sadaqah",
+              subtitle = if (isAr) "حاسبة النصاب وسجل العطاء" else "Calculator & charity log",
+              icon = Icons.Filled.Calculate,
+              testTag = "home_zakat_calculator_btn",
+              modifier = Modifier.weight(1f),
+              onClick = onNavigateToZakatCalculator
+            )
+          }
+        }
+
+        // 3d. Sunnah & Virtuous Days Reminders Banner
+        item {
+          SunnahRemindersHomeBanner(
+            isArabic = isAr,
+            onClick = onNavigateToSunnahReminders
+          )
         }
 
         // 4. Daily Reward Ready Banner (Only shown if user chose to show it inside app)
@@ -554,6 +603,166 @@ fun PrayerTimesHomeBanner(
           fontWeight = FontWeight.Bold,
           color = EmeraldDeep,
           modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun WuduPrayerHomeBanner(
+  isArabic: Boolean,
+  onClick: () -> Unit
+) {
+  Card(
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    modifier = Modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(18.dp))
+      .clickable(onClick = onClick)
+      .testTag("home_learn_wudu_prayer_banner")
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 14.dp, vertical = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.weight(1f)
+      ) {
+        Surface(
+          shape = CircleShape,
+          color = EmeraldPrimary.copy(alpha = 0.14f),
+          modifier = Modifier.size(44.dp)
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Filled.OndemandVideo,
+              contentDescription = null,
+              tint = EmeraldPrimary,
+              modifier = Modifier.size(22.dp)
+            )
+          }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+          Text(
+            text = if (isArabic) "تعليم الوضوء والصلاة" else "Learn Wudu & Prayer",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+          )
+          Text(
+            text = if (isArabic) {
+              "فيديو تعليمي تفاعلي بالصوت والحركة + دروس يوتيوب"
+            } else {
+              "Animated video guide, voice narration & step lessons"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.width(8.dp))
+
+      Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = EmeraldPrimary
+      ) {
+        Text(
+          text = if (isArabic) "شاهد وتعلّم" else "Watch",
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+          color = GoldLight,
+          modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun SunnahRemindersHomeBanner(
+  isArabic: Boolean,
+  onClick: () -> Unit
+) {
+  Card(
+    shape = RoundedCornerShape(18.dp),
+    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp),
+    modifier = Modifier
+      .fillMaxWidth()
+      .clip(RoundedCornerShape(18.dp))
+      .clickable(onClick = onClick)
+      .testTag("home_sunnah_reminders_btn")
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 14.dp, vertical = 12.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.weight(1f)
+      ) {
+        Surface(
+          shape = CircleShape,
+          color = GoldAccent.copy(alpha = 0.16f),
+          modifier = Modifier.size(44.dp)
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Filled.NightsStay,
+              contentDescription = null,
+              tint = EmeraldPrimary,
+              modifier = Modifier.size(22.dp)
+            )
+          }
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column {
+          Text(
+            text = if (isArabic) "تذكير السنن والأيام الفاضلة" else "Sunnah & Virtuous Days",
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.Bold,
+            color = MaterialTheme.colorScheme.onSurface
+          )
+          Text(
+            text = if (isArabic) {
+              "سورة الكهف • صيام الإثنين والخميس والأيام البيض"
+            } else {
+              "Surah Al-Kahf, Mon/Thu & White Days reminders"
+            },
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+          )
+        }
+      }
+
+      Spacer(modifier = Modifier.width(8.dp))
+
+      Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = GoldAccent
+      ) {
+        Text(
+          text = if (isArabic) "التنبيهات" else "Open",
+          style = MaterialTheme.typography.labelMedium,
+          fontWeight = FontWeight.Bold,
+          color = EmeraldDeep,
+          modifier = Modifier.padding(horizontal = 11.dp, vertical = 6.dp)
         )
       }
     }

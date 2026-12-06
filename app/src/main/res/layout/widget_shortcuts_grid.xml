@@ -29,7 +29,7 @@
                 android:layout_width="20dp"
                 android:layout_height="20dp"
                 android:contentDescription="@null"
-                android:src="@drawable/ic_widget_prayer" />
+                android:src="@drawable/ic_prayer_mosque_gold" />
 
             <TextView
                 android:id="@+id/shortcut_label_prayer"

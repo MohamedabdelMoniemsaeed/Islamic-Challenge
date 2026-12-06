@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Sunrise half sun with upward rays -->
+    <path
+        android:fillColor="#F3D37A"
+        android:pathData="M2,17 L22,17 L22,19 L2,19 Z M7,16 C7,13.2 9.2,11 12,11 C14.8,11 17,13.2 17,16 Z M11.2,4.5 L12.8,4.5 L12.8,8.5 L11.2,8.5 Z M4.9,9.6 L6.0,8.5 L8.3,10.8 L7.2,11.9 Z M18.0,8.5 L19.1,9.6 L16.8,11.9 L15.7,10.8 Z M2.5,14 L5.5,14 L5.5,15.5 L2.5,15.5 Z M18.5,14 L21.5,14 L21.5,15.5 L18.5,15.5 Z" />
+</vector>

@@ -55,6 +55,10 @@ class AppNotificationManager(private val context: Context) {
     private const val KEY_NEXT_SALAWAT_TRIGGER_MS = "next_salawat_trigger_ms"
     private const val KEY_LAST_DAILY_NOTIF_DATE = "last_daily_notif_date"
     private const val KEY_NEXT_DAILY_TRIGGER_MS = "next_daily_trigger_ms"
+    private const val KEY_SALAWAT_START_HOUR = "salawat_start_hour"
+    private const val KEY_SALAWAT_END_HOUR = "salawat_end_hour"
+    const val DEFAULT_SALAWAT_START_HOUR = 8
+    const val DEFAULT_SALAWAT_END_HOUR = 22
   }
 
   private val notificationManager =
@@ -140,6 +144,52 @@ class AppNotificationManager(private val context: Context) {
   fun isHourlySalawatEnabled(): Boolean = notifPrefs.getBoolean(KEY_HOURLY_SALAWAT_ENABLED, true)
 
   fun isSavedArabic(): Boolean = notifPrefs.getBoolean(KEY_IS_ARABIC, true)
+
+  fun getSalawatWindow(): Pair<Int, Int> {
+    val start = notifPrefs.getInt(KEY_SALAWAT_START_HOUR, DEFAULT_SALAWAT_START_HOUR).coerceIn(0, 23)
+    val end = notifPrefs.getInt(KEY_SALAWAT_END_HOUR, DEFAULT_SALAWAT_END_HOUR).coerceIn(0, 23)
+    return start to end
+  }
+
+  fun setSalawatWindow(startHour: Int, endHour: Int) {
+    val normalizedStart = startHour.coerceIn(0, 23)
+    val normalizedEnd = endHour.coerceIn(0, 23)
+    notifPrefs.edit()
+      .putInt(KEY_SALAWAT_START_HOUR, normalizedStart)
+      .putInt(KEY_SALAWAT_END_HOUR, normalizedEnd)
+      .apply()
+    if (isHourlySalawatEnabled()) {
+      scheduleHourlySalawatReminder()
+    }
+  }
+
+  fun isHourWithinSalawatWindow(
+    hourOfDay: Int,
+    startHour: Int = getSalawatWindow().first,
+    endHour: Int = getSalawatWindow().second
+  ): Boolean {
+    val h = ((hourOfDay % 24) + 24) % 24
+    val s = startHour.coerceIn(0, 23)
+    val e = endHour.coerceIn(0, 23)
+    return if (s <= e) {
+      h in s..e
+    } else {
+      h >= s || h <= e
+    }
+  }
+
+  fun shouldSpeakSalawatAt(nowMillis: Long = System.currentTimeMillis()): Boolean {
+    val (startHour, endHour) = getSalawatWindow()
+    val cal = Calendar.getInstance().apply { timeInMillis = nowMillis }
+    val currentHour = cal.get(Calendar.HOUR_OF_DAY)
+    if (isHourWithinSalawatWindow(currentHour, startHour, endHour)) return true
+    // Allow 1-2 minute OS early wakeup right before the window opening hour (e.g. 07:59:55 for 08:00)
+    if (cal.get(Calendar.MINUTE) >= 58) {
+      val aheadCal = Calendar.getInstance().apply { timeInMillis = nowMillis + 120_000L }
+      return isHourWithinSalawatWindow(aheadCal.get(Calendar.HOUR_OF_DAY), startHour, endHour)
+    }
+    return false
+  }
 
   fun hasNotificationPermission(): Boolean {
     return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -493,12 +543,14 @@ class AppNotificationManager(private val context: Context) {
 
   /**
    * Computes the exact top-of-the-hour timestamp (minute = 00, second = 00, ms = 000)
-   * strictly after [nowMillis] by at least [minDelayMillis] to avoid double-triggers
-   * if the OS wakes the alarm a few seconds early.
+   * strictly after [nowMillis] by at least [minDelayMillis] and inside the configured
+   * active hours window ([startHour]..[endHour]) so sleeping hours stay quiet.
    */
   fun computeNextTopOfHourMillis(
     nowMillis: Long = System.currentTimeMillis(),
-    minDelayMillis: Long = 5_000L
+    minDelayMillis: Long = 5_000L,
+    startHour: Int = getSalawatWindow().first,
+    endHour: Int = getSalawatWindow().second
   ): Long {
     val cal = Calendar.getInstance().apply {
       timeInMillis = nowMillis
@@ -507,8 +559,14 @@ class AppNotificationManager(private val context: Context) {
       set(Calendar.MILLISECOND, 0)
       add(Calendar.HOUR_OF_DAY, 1)
     }
-    while (cal.timeInMillis - nowMillis < minDelayMillis) {
+    var iterations = 0
+    while (iterations < 30 && (
+        cal.timeInMillis - nowMillis < minDelayMillis ||
+          !isHourWithinSalawatWindow(cal.get(Calendar.HOUR_OF_DAY), startHour, endHour)
+        )
+    ) {
       cal.add(Calendar.HOUR_OF_DAY, 1)
+      iterations++
     }
     return cal.timeInMillis
   }
@@ -543,13 +601,16 @@ class AppNotificationManager(private val context: Context) {
       PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE
     )
     val savedTrigger = notifPrefs.getLong(KEY_NEXT_SALAWAT_TRIGGER_MS, 0L)
-    val isAlignedTopOfHour = if (savedTrigger > System.currentTimeMillis()) {
+    val (startHour, endHour) = getSalawatWindow()
+    val isAlignedAndInWindow = if (savedTrigger > System.currentTimeMillis()) {
       val cal = Calendar.getInstance().apply { timeInMillis = savedTrigger }
-      cal.get(Calendar.MINUTE) == 0 && cal.get(Calendar.SECOND) == 0
+      cal.get(Calendar.MINUTE) == 0 &&
+        cal.get(Calendar.SECOND) == 0 &&
+        isHourWithinSalawatWindow(cal.get(Calendar.HOUR_OF_DAY), startHour, endHour)
     } else {
       false
     }
-    if (existing == null || !isAlignedTopOfHour) {
+    if (existing == null || !isAlignedAndInWindow) {
       scheduleHourlySalawatReminder()
     }
   }
@@ -575,6 +636,7 @@ class AppNotificationManager(private val context: Context) {
     scheduleAllPrayerAlertsFromPrefs()
     if (isNotificationsEnabled()) {
       scheduleDailyReminder()
+      SunnahRemindersManager(context).rescheduleAllEnabled()
     }
     if (isHourlySalawatEnabled()) {
       scheduleHourlySalawatReminder()

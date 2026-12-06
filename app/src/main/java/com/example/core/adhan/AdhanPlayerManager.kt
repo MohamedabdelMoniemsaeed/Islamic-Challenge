@@ -21,6 +21,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileInputStream
+import java.lang.ref.WeakReference
 
 enum class AdhanPlaybackState {
   IDLE,
@@ -40,6 +41,10 @@ data class AdhanPlayerUiState(
 )
 
 class AdhanPlayerManager(private val context: Context) {
+
+  init {
+    activeInstanceRef = WeakReference(this)
+  }
 
   private var mediaPlayer: MediaPlayer? = null
   private val handler = Handler(Looper.getMainLooper())
@@ -101,6 +106,7 @@ class AdhanPlayerManager(private val context: Context) {
   }
 
   fun playCurrent(isArabic: Boolean = true) {
+    activeInstanceRef = WeakReference(this)
     stopBackgroundAdhanService()
     val current = _uiState.value.currentMuadhin
     if (_uiState.value.state == AdhanPlaybackState.PAUSED && mediaPlayer != null) {
@@ -143,6 +149,7 @@ class AdhanPlayerManager(private val context: Context) {
   }
 
   private fun playMuadhin(muadhin: MuadhinAudio, isArabic: Boolean) {
+    activeInstanceRef = WeakReference(this)
     loadJob?.cancel()
     releasePlayer()
 
@@ -278,6 +285,9 @@ class AdhanPlayerManager(private val context: Context) {
   }
 
   fun release() {
+    if (activeInstanceRef?.get() === this) {
+      activeInstanceRef = null
+    }
     loadJob?.cancel()
     precacheJob?.cancel()
     handler.removeCallbacks(progressRunnable)
@@ -327,5 +337,27 @@ class AdhanPlayerManager(private val context: Context) {
         audioManager?.abandonAudioFocus(null)
       }
     } catch (_: Exception) {}
+  }
+
+  companion object {
+    @Volatile
+    private var activeInstanceRef: WeakReference<AdhanPlayerManager>? = null
+
+    fun isAnyPlayingOrBuffering(): Boolean {
+      val instance = activeInstanceRef?.get() ?: return false
+      val state = instance.uiState.value.state
+      return state == AdhanPlaybackState.PLAYING || state == AdhanPlaybackState.BUFFERING
+    }
+
+    fun stopAllActive(): Boolean {
+      val instance = activeInstanceRef?.get() ?: return false
+      val state = instance.uiState.value.state
+      return if (state == AdhanPlaybackState.PLAYING || state == AdhanPlaybackState.BUFFERING) {
+        instance.stop()
+        true
+      } else {
+        false
+      }
+    }
   }
 }

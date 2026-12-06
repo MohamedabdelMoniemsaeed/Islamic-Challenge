@@ -83,6 +83,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
   private val _hourlySalawatEnabled = MutableStateFlow(true)
   val hourlySalawatEnabled: StateFlow<Boolean> = _hourlySalawatEnabled.asStateFlow()
 
+  private val initialSalawatWindow = notificationManager.getSalawatWindow()
+  private val _salawatStartHour = MutableStateFlow(initialSalawatWindow.first)
+  val salawatStartHour: StateFlow<Int> = _salawatStartHour.asStateFlow()
+
+  private val _salawatEndHour = MutableStateFlow(initialSalawatWindow.second)
+  val salawatEndHour: StateFlow<Int> = _salawatEndHour.asStateFlow()
+
   private val _claimedRewardMessage = MutableStateFlow<DailyRewardDay?>(null)
   val claimedRewardMessage: StateFlow<DailyRewardDay?> = _claimedRewardMessage.asStateFlow()
 
@@ -111,6 +118,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
       if (settings.notificationsEnabled) {
         notificationManager.ensureDailyReminderScheduled()
+        com.example.core.notification.SunnahRemindersManager(getApplication()).rescheduleAllEnabled()
       }
       if (settings.hourlySalawatEnabled) {
         notificationManager.ensureHourlySalawatScheduled()
@@ -176,6 +184,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
       notificationManager.cancelHourlySalawatReminder()
     }
     persistSettings()
+  }
+
+  fun setSalawatWindow(startHour: Int, endHour: Int) {
+    val safeStart = startHour.coerceIn(0, 23)
+    val safeEnd = endHour.coerceIn(0, 23)
+    _salawatStartHour.value = safeStart
+    _salawatEndHour.value = safeEnd
+    notificationManager.setSalawatWindow(safeStart, safeEnd)
   }
 
   fun sendTestNotification() {

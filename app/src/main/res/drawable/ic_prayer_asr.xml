@@ -1,0 +1,10 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <!-- Afternoon sun with rays (Asr) -->
+    <path
+        android:fillColor="#F3D37A"
+        android:pathData="M12,8 C9.79,8 8,9.79 8,12 C8,14.21 9.79,16 12,16 C14.21,16 16,14.21 16,12 C16,9.79 14.21,8 12,8 Z M11.2,3 L12.8,3 L12.8,6.2 L11.2,6.2 Z M11.2,17.8 L12.8,17.8 L12.8,21 L11.2,21 Z M3,11.2 L6.2,11.2 L6.2,12.8 L3,12.8 Z M17.8,11.2 L21,11.2 L21,12.8 L17.8,12.8 Z M5.6,6.7 L6.7,5.6 L9,7.9 L7.9,9 Z M15,16.1 L16.1,15 L18.4,17.3 L17.3,18.4 Z M17.3,5.6 L18.4,6.7 L16.1,9 L15,7.9 Z M7.9,15 L9,16.1 L6.7,18.4 L5.6,17.3 Z" />
+</vector>

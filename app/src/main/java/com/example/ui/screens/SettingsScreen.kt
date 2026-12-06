@@ -98,6 +98,7 @@ import com.example.core.localization.LocalizationManager
 import com.example.core.permissions.DeviceAccessManager
 import com.example.core.widgets.HomeScreenWidgetHelper
 import com.example.core.widgets.HomeShortcutTarget
+import com.example.ui.components.SalawatWindowSelector
 import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldPrimary
 import kotlinx.coroutines.launch
@@ -114,6 +115,8 @@ fun SettingsScreen(
   notificationsEnabled: Boolean,
   showInAppBanner: Boolean,
   hourlySalawatEnabled: Boolean = true,
+  salawatStartHour: Int = 8,
+  salawatEndHour: Int = 22,
   currentLocationLabel: String = "",
   isDetectingGps: Boolean = false,
   onDetectGpsLocation: ((onMessage: (String) -> Unit) -> Unit)? = null,
@@ -127,6 +130,7 @@ fun SettingsScreen(
   onNotificationsToggle: (Boolean) -> Unit,
   onInAppBannerToggle: (Boolean) -> Unit,
   onHourlySalawatToggle: (Boolean) -> Unit = {},
+  onSalawatWindowChange: (Int, Int) -> Unit = { _, _ -> },
   onSendTestNotification: () -> Unit,
   onSendTestSalawat: () -> Unit = {},
   onResetProgress: () -> Unit,
@@ -580,6 +584,14 @@ fun SettingsScreen(
               }
 
               if (hourlySalawatEnabled) {
+                Spacer(modifier = Modifier.height(10.dp))
+                SalawatWindowSelector(
+                  startHour = salawatStartHour,
+                  endHour = salawatEndHour,
+                  isAr = isAr,
+                  tagPrefix = "settings",
+                  onWindowChange = onSalawatWindowChange
+                )
                 Spacer(modifier = Modifier.height(10.dp))
                 OutlinedButton(
                   onClick = {

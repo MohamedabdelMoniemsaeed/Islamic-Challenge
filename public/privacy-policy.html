@@ -118,12 +118,12 @@
   <div class="header">
     <div class="badge">تطبيق آمن وبخصوصية 100%</div>
     <h1>سياسة الخصوصية — التحدي الإسلامي</h1>
-    <div class="date">آخر تحديث: 24 سبتمبر 2026 | تاريخ السريان: 24 سبتمبر 2026</div>
+    <div class="date">آخر تحديث: 6 ديسمبر 2026 | تاريخ السريان: 6 ديسمبر 2026</div>
   </div>
 
   <div class="highlight-box">
     <strong>خلاصة الأمان والخصوصية:</strong>
-    تطبيق «التحدي الإسلامي» لا يجمع ولا يشارك ولا يبيع أي بيانات شخصية للمستخدمين على الإطلاق. التطبيق يعمل محلياً بنسبة 100% دون اتصال بالإنترنت، ولا يطلب صلاحية الوصول للإنترنت أساساً، وجميع إحصائيات اللعب محفوظة محلياً في جهازك فقط.
+    تطبيق «التحدي الإسلامي» يحترم خصوصيتك بالكامل؛ يتم حفظ تقدمك وسجل الصلاة وحاسبة الزكاة والأذكار محلياً على جهازك فقط دون إنشاء حسابات أو بيع بيانات. نستخدم فقط الأذونات اللازمة لمواقيت الصلاة والتنبيهات، مع عرض إعلانات Google AdMob بصورة غير مزعجة ودون استخدام معرّف الإعلانات (Advertising ID).
   </div>
 
   <h2>1. البيانات المخزنة محلياً</h2>
@@ -139,17 +139,18 @@
   <p><em>هذه البيانات لا تخرج من هاتفك ولا يتم إرسالها إلى أي خادم خارجي.</em></p>
 
   <h2>2. الأذونات المستخدمة</h2>
-  <p>يطلب التطبيق إذناً واحداً فقط عادياً:</p>
+  <p>يستخدم التطبيق الأذونات التالية فقط لتشغيل الميزات الأساسية:</p>
   <ul>
-    <li><code>android.permission.VIBRATE</code>: يُستخدم حصرياً لإعطاء ردود فعل لمسية خفيفة (Haptic Feedback) عند اختيار الإجابة، ويمكن تعطيلها في أي وقت من شاشة الإعدادات.</li>
+    <li><code>android.permission.INTERNET</code> و<code>ACCESS_NETWORK_STATE</code>: لتحميل صوت الأذان وعرض إعلانات Google AdMob.</li>
+    <li><code>android.permission.ACCESS_COARSE_LOCATION</code> و<code>ACCESS_FINE_LOCATION</code> (اختياري): لتحديد مدينتك ومواقيت الصلاة واتجاه القبلة محلياً على الجهاز عند طلبك.</li>
+    <li><code>android.permission.POST_NOTIFICATIONS</code> و<code>SCHEDULE_EXACT_ALARM</code> و<code>RECEIVE_BOOT_COMPLETED</code>: لإرسال تنبيهات الأذان والسنن والأذكار في أوقاتها بدقة.</li>
+    <li><code>android.permission.VIBRATE</code>: لإعطاء ردود فعل لمسية خفيفة عند التسبيح والإجابة.</li>
   </ul>
-  <p><strong>أذونات غير مطلوبة إطلاقاً:</strong> لا نطلب إذن الإنترنت (INTERNET)، ولا الموقع الجغرافي، ولا الكاميرا، ولا الميكروفون، ولا الملفات والصور، ولا جهات الاتصال أو الرسائل.</p>
 
-  <h2>3. الخدمات الخارجية والإعلانات</h2>
+  <h2>3. الإعلانات والخدمات الخارجية</h2>
   <ul>
-    <li><strong>الإعلانات:</strong> التطبيق خالٍ تماماً من أي إعلانات أو معرفات إعلانية (No Ads).</li>
-    <li><strong>التحليلات:</strong> لا نستخدم أي مكتبات لتتبع سلوك المستخدم (No Analytics).</li>
-    <li><strong>الحسابات السحابية:</strong> التطبيق لا يتطلب إنشاء أي حساب، ولا تسجيل دخول، ولا حفظ بيانات على السحابة.</li>
+    <li><strong>إعلانات Google AdMob:</strong> يعرض التطبيق إعلانات عبر خدمة Google AdMob مع إزالة إذن معرّف الإعلانات (<code>AD_ID</code>) لدعم الخصوصية والالتزام بسياسات Google Play.</li>
+    <li><strong>الحسابات السحابية:</strong> التطبيق لا يتطلب إنشاء أي حساب أو تسجيل دخول، وتُحفظ بياناتك محلياً على هاتفك.</li>
   </ul>
 
   <h2>4. خصوصية الأطفال (COPPA & GDPR-K)</h2>
@@ -169,29 +170,27 @@
 
   <div class="en-section">
     <h1>Privacy Policy — Islamic Challenge</h1>
-    <div class="date">Last Updated: September 24, 2026</div>
+    <div class="date">Last Updated: December 6, 2026</div>
 
     <div class="highlight-box">
       <strong>Executive Privacy Summary:</strong>
-      Islamic Challenge does not collect, track, or share any personal user data. The app operates 100% offline without requiring internet access permissions. All gameplay progression is stored strictly locally on your device.
+      Islamic Challenge stores all gameplay progress, prayer logs, Zakat records, and preferences strictly locally on your device. No account or login is required, and the Advertising ID (AD_ID) permission is disabled.
     </div>
 
     <h2>1. Locally Stored Data</h2>
-    <p>The app stores game progress exclusively on your device using Android Room Database:</p>
+    <p>The app stores game progress and Islamic utility preferences exclusively on your device:</p>
     <ul>
       <li>Player XP, level, and earned virtual coins.</li>
       <li>Game statistics (correct/wrong answers, total played).</li>
-      <li>Daily challenge records and streak counters.</li>
-      <li>Unlocked badges and achievements.</li>
-      <li>User settings (sound, vibration, dark/light theme, language).</li>
+      <li>Daily challenge records, prayer tracker logs, and Zakat ledger entries.</li>
+      <li>Unlocked badges and user preferences (sound, vibration, theme, language).</li>
     </ul>
 
     <h2>2. App Permissions</h2>
-    <p>Only one standard install-time permission is declared: <code>android.permission.VIBRATE</code> for subtle tactile feedback.</p>
-    <p>No internet permission, location, storage, camera, or contact permissions are requested or used.</p>
+    <p>Permissions are limited strictly to core features: <code>INTERNET</code> (Adhan audio and AdMob ads), optional <code>ACCESS_COARSE_LOCATION</code> / <code>ACCESS_FINE_LOCATION</code> (local prayer time and Qiblah calculation), <code>POST_NOTIFICATIONS</code> / <code>SCHEDULE_EXACT_ALARM</code> (timely Adhan and Sunnah alerts), and <code>VIBRATE</code>.</p>
 
-    <h2>3. Advertising & Analytics</h2>
-    <p>Zero third-party trackers, zero advertising SDKs, and zero external telemetry.</p>
+    <h2>3. Advertising &amp; External Services</h2>
+    <p>The app displays contextual ads powered by Google AdMob without requesting the Android Advertising ID (<code>AD_ID</code>).</p>
 
     <h2>4. Data Deletion</h2>
     <p>Users can reset all stored data at any time via <strong>Settings &rarr; Reset Game Progress</strong> or by clearing app storage in Android device settings.</p>

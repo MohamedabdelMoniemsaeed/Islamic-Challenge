@@ -55,11 +55,15 @@ import com.example.ui.screens.DailyRewardScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.OnboardingScreen
 import com.example.ui.screens.PrayerTimesScreen
+import com.example.ui.screens.PrayerTrackerScreen
 import com.example.ui.screens.ProfileAndStatsScreen
 import com.example.ui.screens.QuizScreen
 import com.example.ui.screens.ResultsScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.SplashScreen
+import com.example.ui.screens.SunnahRemindersScreen
+import com.example.ui.screens.WuduPrayerLearnScreen
+import com.example.ui.screens.ZakatCalculatorScreen
 import com.example.ui.viewmodels.MainViewModel
 import com.example.ui.viewmodels.PrayerTimesViewModel
 import com.example.ui.viewmodels.QuizViewModel
@@ -76,6 +80,10 @@ object Routes {
   const val SETTINGS = "settings"
   const val PRAYER_TIMES = "prayer_times"
   const val ADHKAR_TASBIH = "adhkar_tasbih"
+  const val LEARN_WUDU_PRAYER = "learn_wudu_prayer"
+  const val PRAYER_TRACKER = "prayer_tracker"
+  const val ZAKAT_CALCULATOR = "zakat_calculator"
+  const val SUNNAH_REMINDERS = "sunnah_reminders"
 }
 
 private data class BottomNavTab(
@@ -104,6 +112,8 @@ fun AppNavigation(
   val notificationsEnabled by mainViewModel.notificationsEnabled.collectAsState()
   val showInAppBanner by mainViewModel.showInAppBanner.collectAsState()
   val hourlySalawatEnabled by mainViewModel.hourlySalawatEnabled.collectAsState()
+  val salawatStartHour by mainViewModel.salawatStartHour.collectAsState()
+  val salawatEndHour by mainViewModel.salawatEndHour.collectAsState()
 
   val quizViewModel = remember {
     QuizViewModel(
@@ -148,6 +158,10 @@ fun AppNavigation(
       Routes.CATEGORIES,
       Routes.PRAYER_TIMES,
       Routes.ADHKAR_TASBIH,
+      Routes.LEARN_WUDU_PRAYER,
+      Routes.PRAYER_TRACKER,
+      Routes.ZAKAT_CALCULATOR,
+      Routes.SUNNAH_REMINDERS,
       Routes.PROFILE_STATS,
       Routes.SETTINGS,
       Routes.DAILY_REWARD
@@ -315,6 +329,10 @@ fun AppNavigation(
             onNavigateToSettings = { navController.navigate(Routes.SETTINGS) },
             onNavigateToPrayerTimes = { navController.navigate(Routes.PRAYER_TIMES) },
             onNavigateToAdhkarTasbih = { navController.navigate(Routes.ADHKAR_TASBIH) },
+            onNavigateToLearnWuduPrayer = { navController.navigate(Routes.LEARN_WUDU_PRAYER) },
+            onNavigateToPrayerTracker = { navController.navigate(Routes.PRAYER_TRACKER) },
+            onNavigateToZakatCalculator = { navController.navigate(Routes.ZAKAT_CALCULATOR) },
+            onNavigateToSunnahReminders = { navController.navigate(Routes.SUNNAH_REMINDERS) },
             onPurchaseLifeline = { mainViewModel.purchaseLifeline(it) },
             onDismissInAppBanner = { mainViewModel.toggleInAppBanner(false) }
           )
@@ -426,6 +444,8 @@ fun AppNavigation(
             notificationsEnabled = notificationsEnabled,
             showInAppBanner = showInAppBanner,
             hourlySalawatEnabled = hourlySalawatEnabled,
+            salawatStartHour = salawatStartHour,
+            salawatEndHour = salawatEndHour,
             currentLocationLabel = if (isAr) prayerUiState.selectedCity.nameAr else prayerUiState.selectedCity.nameEn,
             isDetectingGps = prayerUiState.isDetectingGps,
             onDetectGpsLocation = { onMsg ->
@@ -441,6 +461,7 @@ fun AppNavigation(
             onNotificationsToggle = { mainViewModel.toggleNotifications(it) },
             onInAppBannerToggle = { mainViewModel.toggleInAppBanner(it) },
             onHourlySalawatToggle = { mainViewModel.toggleHourlySalawat(it) },
+            onSalawatWindowChange = { startH, endH -> mainViewModel.setSalawatWindow(startH, endH) },
             onSendTestNotification = { mainViewModel.sendTestNotification() },
             onSendTestSalawat = { mainViewModel.sendTestSalawatReminder() },
             onResetProgress = { mainViewModel.resetAllProgress() },
@@ -454,8 +475,14 @@ fun AppNavigation(
             viewModel = prayerTimesViewModel,
             language = language,
             hourlySalawatEnabled = hourlySalawatEnabled,
+            salawatStartHour = salawatStartHour,
+            salawatEndHour = salawatEndHour,
             onHourlySalawatToggle = { mainViewModel.toggleHourlySalawat(it) },
+            onSalawatWindowChange = { startH, endH -> mainViewModel.setSalawatWindow(startH, endH) },
             onTestSalawatReminder = { mainViewModel.sendTestSalawatReminder() },
+            onOpenWuduPrayerGuide = { navController.navigate(Routes.LEARN_WUDU_PRAYER) },
+            onOpenPrayerTracker = { navController.navigate(Routes.PRAYER_TRACKER) },
+            onOpenSunnahReminders = { navController.navigate(Routes.SUNNAH_REMINDERS) },
             onBack = if (navController.previousBackStackEntry != null) {
               { navController.popBackStack() }
             } else {
@@ -471,6 +498,54 @@ fun AppNavigation(
             audioManager = mainViewModel.audioManager,
             soundEnabled = soundEnabled,
             vibrationEnabled = vibrationEnabled,
+            onBack = if (navController.previousBackStackEntry != null) {
+              { navController.popBackStack() }
+            } else {
+              null
+            }
+          )
+        }
+
+        // 12. Learn Wudu & Prayer Screen (Animated Video Lesson + Voice + YouTube Tutorials)
+        composable(Routes.LEARN_WUDU_PRAYER) {
+          WuduPrayerLearnScreen(
+            language = language,
+            onBack = if (navController.previousBackStackEntry != null) {
+              { navController.popBackStack() }
+            } else {
+              null
+            }
+          )
+        }
+
+        // 13. Daily Prayer Tracker & Qada Backlog Screen
+        composable(Routes.PRAYER_TRACKER) {
+          PrayerTrackerScreen(
+            language = language,
+            onBack = if (navController.previousBackStackEntry != null) {
+              { navController.popBackStack() }
+            } else {
+              null
+            }
+          )
+        }
+
+        // 14. Zakat & Sadaqah Calculator Screen
+        composable(Routes.ZAKAT_CALCULATOR) {
+          ZakatCalculatorScreen(
+            language = language,
+            onBack = if (navController.previousBackStackEntry != null) {
+              { navController.popBackStack() }
+            } else {
+              null
+            }
+          )
+        }
+
+        // 15. Sunnah & Virtuous Days Reminders Screen
+        composable(Routes.SUNNAH_REMINDERS) {
+          SunnahRemindersScreen(
+            language = language,
             onBack = if (navController.previousBackStackEntry != null) {
               { navController.popBackStack() }
             } else {

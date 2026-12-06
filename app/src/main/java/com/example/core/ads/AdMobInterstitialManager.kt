@@ -5,37 +5,50 @@ import android.content.Context
 import android.os.SystemClock
 import android.util.Log
 import com.google.android.gms.ads.AdError
-import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
 import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
 class AdMobInterstitialManager(
   private val context: Context,
-  val adUnitId: String = AD_UNIT_ID
+  val adUnitId: String = AdMobManager.resolveInterstitialAdUnitId()
 ) {
   companion object {
     const val TAG = "AdMobInterstitial"
-    const val AD_UNIT_ID = "ca-app-pub-5106987776038143/1803650344"
+    const val AD_UNIT_ID = AdMobManager.PROD_INTERSTITIAL_AD_UNIT_ID
     // AdMob Policy compliance: Generous 90-second cooldown between interstitial ads
     private const val MIN_INTERVAL_MS = 90_000L
   }
 
+  private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private var interstitialAd: InterstitialAd? = null
   private var isLoading: Boolean = false
   private var lastShowTimeMs: Long = 0L
   private var completedRoundsInSession: Int = 0
 
   init {
+    AdMobManager.initialize(context)
     preloadAd()
   }
 
   fun preloadAd() {
     if (interstitialAd != null || isLoading) return
+    if (!AdMobManager.isInitialized.value) {
+      scope.launch {
+        AdMobManager.isInitialized.first { it }
+        preloadAd()
+      }
+      return
+    }
     isLoading = true
 
-    val adRequest = AdRequest.Builder().build()
+    val adRequest = AdMobManager.buildAdRequest()
     InterstitialAd.load(
       context,
       adUnitId,

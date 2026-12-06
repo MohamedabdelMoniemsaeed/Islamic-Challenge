@@ -1,116 +1,145 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_prayer_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg_emerald"
-    android:orientation="vertical"
-    android:padding="10dp">
+    android:layoutDirection="ltr">
+
+    <ImageView
+        android:layout_width="108dp"
+        android:layout_height="match_parent"
+        android:layout_gravity="bottom|left"
+        android:alpha="0.88"
+        android:contentDescription="@null"
+        android:scaleType="fitEnd"
+        android:src="@drawable/widget_mosque_art" />
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:layout_height="match_parent"
+        android:orientation="horizontal"
+        android:padding="8dp">
 
-        <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:contentDescription="@null"
-            android:src="@drawable/ic_widget_prayer" />
-
-        <TextView
-            android:id="@+id/widget_city_hijri"
+        <FrameLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="6dp"
-            android:layout_marginEnd="4dp"
-            android:layout_weight="1"
-            android:ellipsize="end"
-            android:maxLines="1"
-            android:text="القاهرة"
-            android:textColor="#F8E7B2"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:layout_height="match_parent"
+            android:layout_weight="0.58">
 
-        <ImageView
-            android:id="@+id/widget_refresh_btn"
-            android:layout_width="24dp"
-            android:layout_height="24dp"
-            android:contentDescription="تحديث"
-            android:padding="3dp"
-            android:src="@drawable/ic_widget_refresh" />
-    </LinearLayout>
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="4dp"
-        android:layout_weight="1"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
+            <ImageView
+                android:id="@+id/widget_refresh_btn"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="top|left"
+                android:alpha="0.78"
+                android:contentDescription="تحديث"
+                android:padding="2dp"
+                android:src="@drawable/ic_widget_refresh" />
+        </FrameLayout>
 
         <LinearLayout
             android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:layout_weight="1.35"
+            android:gravity="center"
             android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/widget_next_prayer_label"
-                android:layout_width="match_parent"
+            <LinearLayout
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:ellipsize="end"
-                android:maxLines="1"
-                android:text="القادمة: العصر"
-                android:textColor="#FFFFFF"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/widget_city_name"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="end"
+                    android:maxLines="1"
+                    android:text="القاهرة"
+                    android:textColor="#FFFFFF"
+                    android:textSize="11.5sp"
+                    android:textStyle="bold" />
+
+                <ImageView
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3dp"
+                    android:contentDescription="@null"
+                    android:src="@drawable/ic_widget_location_pin" />
+            </LinearLayout>
 
             <LinearLayout
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="2dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
 
                 <TextView
+                    android:id="@+id/widget_next_prayer_name_hero"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:maxLines="1"
+                    android:text="الظهر"
+                    android:textColor="#EBC65E"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/widget_next_prayer_time"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:maxLines="1"
+                    android:text="11:41 ص"
+                    android:textColor="#FFFFFF"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:background="@drawable/widget_countdown_box_bg"
+                android:gravity="center"
+                android:orientation="horizontal"
+                android:paddingStart="8dp"
+                android:paddingTop="2dp"
+                android:paddingEnd="8dp"
+                android:paddingBottom="2dp">
+
+                <TextView
                     android:id="@+id/widget_countdown_prefix"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="متبقي: "
-                    android:textColor="#E2F1EB"
-                    android:textSize="11sp" />
+                    android:layout_marginEnd="4dp"
+                    android:text="بعد"
+                    android:textColor="#D9ECE6"
+                    android:textSize="10sp" />
 
                 <Chronometer
                     android:id="@+id/widget_countdown_chrono"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:textColor="#F8E7B2"
-                    android:textSize="11sp"
+                    android:fontFamily="sans-serif-medium"
+                    android:textColor="#FFFFFF"
+                    android:textSize="13sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </LinearLayout>
 
-        <TextView
-            android:id="@+id/widget_next_prayer_time"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="8dp"
-            android:text="03:15 م"
-            android:textColor="#FFD4AF37"
-            android:textSize="15sp"
-            android:textStyle="bold" />
+            <TextView
+                android:id="@+id/widget_date_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:text="الثلاثاء 17 نوفمبر"
+                android:textColor="#CFE7DD"
+                android:textSize="9.5sp" />
+        </LinearLayout>
     </LinearLayout>
 
-    <TextView
-        android:id="@+id/widget_qiblah_badge"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:ellipsize="end"
-        android:maxLines="1"
-        android:text="القبلة: 136°"
-        android:textColor="#E2F1EB"
-        android:textSize="10sp" />
-
-</LinearLayout>
+</FrameLayout>

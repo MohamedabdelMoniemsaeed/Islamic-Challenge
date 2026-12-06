@@ -48,9 +48,11 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.LocationOn
 import androidx.compose.material.icons.filled.MyLocation
+import androidx.compose.material.icons.filled.NightsStay
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.NotificationsOff
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -126,6 +128,7 @@ import com.example.core.localization.AppLanguage
 import com.example.core.permissions.DeviceAccessManager
 import com.example.core.permissions.DeviceAccessStatus
 import com.example.core.widgets.HomeScreenWidgetHelper
+import com.example.ui.components.SalawatWindowSelector
 import com.example.ui.theme.AmiriFontFamily
 import com.example.ui.theme.EmeraldDark
 import com.example.ui.theme.EmeraldDeep
@@ -148,8 +151,14 @@ fun PrayerTimesScreen(
   viewModel: PrayerTimesViewModel,
   language: AppLanguage = AppLanguage.ARABIC,
   hourlySalawatEnabled: Boolean = true,
+  salawatStartHour: Int = 8,
+  salawatEndHour: Int = 22,
   onHourlySalawatToggle: (Boolean) -> Unit = {},
+  onSalawatWindowChange: (Int, Int) -> Unit = { _, _ -> },
   onTestSalawatReminder: () -> Unit = {},
+  onOpenWuduPrayerGuide: () -> Unit = {},
+  onOpenPrayerTracker: () -> Unit = {},
+  onOpenSunnahReminders: () -> Unit = {},
   onBack: (() -> Unit)? = null
 ) {
   val uiState by viewModel.uiState.collectAsState()
@@ -344,6 +353,8 @@ fun PrayerTimesScreen(
             hasNotificationPermission = uiState.hasNotificationPermission,
             canScheduleExactAlarms = uiState.canScheduleExactAlarms,
             hourlySalawatEnabled = hourlySalawatEnabled,
+            salawatStartHour = salawatStartHour,
+            salawatEndHour = salawatEndHour,
             deviceAccessStatus = uiState.deviceAccessStatus,
             isUsingGpsLocation = uiState.isUsingGpsLocation,
             isDetectingGps = uiState.isDetectingGps,
@@ -367,6 +378,7 @@ fun PrayerTimesScreen(
               }
               onHourlySalawatToggle(enabled)
             },
+            onSalawatWindowChange = onSalawatWindowChange,
             onTestSalawat = onTestSalawatReminder,
             onPinHomeWidget = {
               val ok = HomeScreenWidgetHelper.requestPinPrayerTimesWidget(context)
@@ -432,6 +444,127 @@ fun PrayerTimesScreen(
         // 6. Dua After Adhan
         item {
           DuaAfterAdhanCard(isAr = isAr)
+        }
+
+        // 7. Wudu & Prayer Video Guide Entry Card
+        item {
+          Card(
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+            modifier = Modifier
+              .fillMaxWidth()
+              .clip(RoundedCornerShape(18.dp))
+              .clickable(onClick = onOpenWuduPrayerGuide)
+              .testTag("prayer_screen_open_learn_btn")
+          ) {
+            Row(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.weight(1f)
+              ) {
+                Surface(
+                  shape = CircleShape,
+                  color = EmeraldPrimary.copy(alpha = 0.14f),
+                  modifier = Modifier.size(42.dp)
+                ) {
+                  Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                      imageVector = Icons.Filled.OndemandVideo,
+                      contentDescription = null,
+                      tint = EmeraldPrimary,
+                      modifier = Modifier.size(22.dp)
+                    )
+                  }
+                }
+                Spacer(modifier = Modifier.width(12.dp))
+                Column {
+                  Text(
+                    text = if (isAr) "تعليم الوضوء والصلاة بالفيديو" else "Learn Wudu & Prayer (Video)",
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onSurface
+                  )
+                  Text(
+                    text = if (isAr) "شرح مرئي خطوة بخطوة بالصوت والحركة" else "Step-by-step animated & voice lessons",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                  )
+                }
+              }
+              Spacer(modifier = Modifier.width(8.dp))
+              Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = GoldAccent
+              ) {
+                Text(
+                  text = if (isAr) "فتح" else "Open",
+                  color = EmeraldDeep,
+                  fontWeight = FontWeight.Bold,
+                  fontSize = 12.sp,
+                  modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                )
+              }
+            }
+          }
+        }
+
+        // 8. Daily Prayer Log & Sunnah Reminders Quick Row
+        item {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+          ) {
+            OutlinedButton(
+              onClick = onOpenPrayerTracker,
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier
+                .weight(1f)
+                .height(48.dp)
+                .testTag("prayer_screen_open_tracker_btn")
+            ) {
+              Icon(
+                imageVector = Icons.Filled.CheckCircle,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+              )
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text = if (isAr) "سجل الصلاة والفوائت" else "Prayer & Qada Log",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+              )
+            }
+            OutlinedButton(
+              onClick = onOpenSunnahReminders,
+              shape = RoundedCornerShape(14.dp),
+              modifier = Modifier
+                .weight(1f)
+                .height(48.dp)
+                .testTag("prayer_screen_open_sunnah_btn")
+            ) {
+              Icon(
+                imageVector = Icons.Filled.NightsStay,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+              )
+              Spacer(modifier = Modifier.width(6.dp))
+              Text(
+                text = if (isAr) "السنن والأيام الفاضلة" else "Sunnah Days",
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+              )
+            }
+          }
         }
       }
     }
@@ -1543,6 +1676,8 @@ private fun BackgroundAdhanAndSalawatCard(
   hasNotificationPermission: Boolean,
   canScheduleExactAlarms: Boolean,
   hourlySalawatEnabled: Boolean,
+  salawatStartHour: Int = 8,
+  salawatEndHour: Int = 22,
   deviceAccessStatus: DeviceAccessStatus = DeviceAccessStatus(),
   isUsingGpsLocation: Boolean = false,
   isDetectingGps: Boolean = false,
@@ -1553,6 +1688,7 @@ private fun BackgroundAdhanAndSalawatCard(
   onRequestGpsLocation: () -> Unit = {},
   onOpenInternetSettings: () -> Unit = {},
   onToggleHourlySalawat: (Boolean) -> Unit,
+  onSalawatWindowChange: (Int, Int) -> Unit = { _, _ -> },
   onTestSalawat: () -> Unit,
   onPinHomeWidget: () -> Unit = {}
 ) {
@@ -1699,9 +1835,9 @@ private fun BackgroundAdhanAndSalawatCard(
           Spacer(modifier = Modifier.width(6.dp))
           Text(
             text = if (isAr) {
-              "منبّه الأذان الدقيق مُفعّل — ينطلق في الموعد بالثانية مع تجهيز الصوت مسبقاً"
+              "منبّه الأذان الدقيق مُفعّل — ينطلق في الموعد بالثانية ويمكن إيقافه بزر رفع أو خفض الصوت"
             } else {
-              "Exact AlarmClock Adhan active — triggers on the exact second with pre-cached audio"
+              "Exact AlarmClock Adhan active — press Volume Up or Down anytime to stop it"
             },
             style = MaterialTheme.typography.labelSmall,
             color = EmeraldPrimary,
@@ -1842,12 +1978,20 @@ private fun BackgroundAdhanAndSalawatCard(
 
       if (hourlySalawatEnabled) {
         Spacer(modifier = Modifier.height(10.dp))
+        SalawatWindowSelector(
+          startHour = salawatStartHour,
+          endHour = salawatEndHour,
+          isAr = isAr,
+          tagPrefix = "prayer",
+          onWindowChange = onSalawatWindowChange
+        )
+        Spacer(modifier = Modifier.height(10.dp))
         OutlinedButton(
           onClick = onTestSalawat,
           shape = RoundedCornerShape(12.dp),
           modifier = Modifier
             .fillMaxWidth()
-            .height(44.dp)
+            .height(48.dp)
             .testTag("prayer_test_salawat_btn")
         ) {
           Icon(

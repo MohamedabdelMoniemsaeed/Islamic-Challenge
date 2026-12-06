@@ -1,0 +1,213 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="240dp"
+    android:height="200dp"
+    android:viewportWidth="240"
+    android:viewportHeight="200">
+
+    <!-- Warm radial sunset/amber halo behind mosque dome and minarets -->
+    <path android:pathData="M0,0 L240,0 L240,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="118"
+                android:centerY="112"
+                android:gradientRadius="118"
+                android:type="radial">
+                <item android:color="#66FFCF6B" android:offset="0.0" />
+                <item android:color="#2CD49E3B" android:offset="0.48" />
+                <item android:color="#00063733" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Soft vertical golden haze above minarets -->
+    <path android:pathData="M24,18 L210,18 L210,200 L24,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="84"
+                android:centerY="92"
+                android:gradientRadius="84"
+                android:type="radial">
+                <item android:color="#44FFE699" android:offset="0.0" />
+                <item android:color="#00000000" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Subtle golden stars / twilight sparkles -->
+    <path android:fillColor="#99FCE69D" android:pathData="M34,54 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0" />
+    <path android:fillColor="#AAFCE69D" android:pathData="M110,28 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#88FCE69D" android:pathData="M174,40 a1.5,1.5 0 1,0 3.0,0 a1.5,1.5 0 1,0 -3.0,0" />
+    <path android:fillColor="#77FCE69D" android:pathData="M196,76 a1.2,1.2 0 1,0 2.4,0 a1.2,1.2 0 1,0 -2.4,0" />
+    <path android:fillColor="#88FCE69D" android:pathData="M56,24 a1.0,1.0 0 1,0 2.0,0 a1.0,1.0 0 1,0 -2.0,0" />
+
+    <!-- Far Left Secondary Minaret -->
+    <path android:pathData="M34,110 L44,110 L45,192 L33,192 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="45"
+                android:endY="192"
+                android:startX="33"
+                android:startY="110"
+                android:type="linear">
+                <item android:color="#FFE7C896" android:offset="0.0" />
+                <item android:color="#FFC19352" android:offset="0.55" />
+                <item android:color="#FF785328" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Far Left Minaret Dome & Finial -->
+    <path android:fillColor="#FFDCA84E" android:pathData="M39,88 L39,96 M32,110 L46,110 L45,106 L33,106 Z M35,106 C35,98 43,98 43,106 Z" />
+    <path android:fillColor="#FFFFF0B8" android:pathData="M37,114 L41,114 L41,123 L37,123 Z M37,132 L41,132 L41,142 L37,142 Z" />
+
+    <!-- Tall Primary Left Minaret -->
+    <path android:pathData="M62,56 L77,56 L79,192 L60,192 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="79"
+                android:endY="140"
+                android:startX="60"
+                android:startY="140"
+                android:type="linear">
+                <item android:color="#FFFFF0CB" android:offset="0.0" />
+                <item android:color="#FFE5BA73" android:offset="0.55" />
+                <item android:color="#FF9B6B33" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Tall Minaret Upper Spire & Conical Cap -->
+    <path android:fillColor="#FFFFE29A" android:pathData="M68.7,24 L70.3,24 L70.3,35 L68.7,35 Z" />
+    <path android:fillColor="#FFFFDC87" android:pathData="M64,50 C64,38 75,38 75,50 Z" />
+    <!-- Minaret Balconies (Shurfa) with Warm Lantern Glow -->
+    <path android:fillColor="#FF523516" android:pathData="M59,54 L80,54 L79,59 L60,59 Z" />
+    <path android:fillColor="#FFFFE89C" android:pathData="M63,50 L76,50 L76,55 L63,55 Z" />
+    <path android:fillColor="#FF523516" android:pathData="M57,89 L82,89 L80,95 L59,95 Z" />
+    <path android:fillColor="#FFFFDC7A" android:pathData="M62,84 L77,84 L77,89 L62,89 Z" />
+    <path android:fillColor="#FF523516" android:pathData="M57,124 L82,124 L80,129 L59,129 Z" />
+    <!-- Illuminated Arched Windows on Minaret -->
+    <path android:fillColor="#FFFFEBAA" android:pathData="M67.5,64 C67.5,61 71.5,61 71.5,64 L71.5,79 L67.5,79 Z" />
+    <path android:fillColor="#FFFFEBAA" android:pathData="M67.5,101 C67.5,98 71.5,98 71.5,101 L71.5,116 L67.5,116 Z" />
+
+    <!-- Right Secondary Background Minaret -->
+    <path android:pathData="M182,124 L190,124 L191,192 L181,192 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="191"
+                android:endY="192"
+                android:startX="181"
+                android:startY="124"
+                android:type="linear">
+                <item android:color="#FFDAB77E" android:offset="0.0" />
+                <item android:color="#FF7F5B2D" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FFE5BA66" android:pathData="M180,124 L192,124 L191,120 L181,120 Z M182.5,120 C182.5,113 189.5,113 189.5,120 Z M185.4,108 L186.6,108 L186.6,115 L185.4,115 Z" />
+
+    <!-- Glowing Crescent Above Main Dome -->
+    <path android:fillColor="#FFFFF3B0" android:pathData="M126.5,58 L128.5,58 L128.5,73 L126.5,73 Z" />
+    <path
+        android:fillColor="#FFFFF7C6"
+        android:pathData="M128,39 A9.5,9.5 0 1,0 137,51.5 A7.5,7.5 0 1,1 128,39 Z" />
+
+    <!-- Grand Mosque Dome -->
+    <path android:pathData="M86,126 C86,84 114,70 127.5,68 C141,70 169,84 169,126 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="115"
+                android:centerY="92"
+                android:gradientRadius="56"
+                android:type="radial">
+                <item android:color="#FFFFF7D8" android:offset="0.0" />
+                <item android:color="#FFEFCA7D" android:offset="0.45" />
+                <item android:color="#FFBA893E" android:offset="0.82" />
+                <item android:color="#FF7C5523" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Dome Drum & Illuminated Arched Drum Windows -->
+    <path android:pathData="M84,125 L171,125 L171,138 L84,138 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="171"
+                android:endY="131"
+                android:startX="84"
+                android:startY="131"
+                android:type="linear">
+                <item android:color="#FFEED19B" android:offset="0.0" />
+                <item android:color="#FFC3934B" android:offset="0.65" />
+                <item android:color="#FF7D5725" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <!-- Golden glowing drum windows -->
+    <path android:fillColor="#FFFFEB9E" android:pathData="M91,135 L91,130 C91,128.5 94,128.5 94,130 L94,135 Z M100,135 L100,130 C100,128.5 103,128.5 103,130 L103,135 Z M109,135 L109,130 C109,128.5 112,128.5 112,130 L112,135 Z M118,135 L118,130 C118,128.5 121,128.5 121,130 L121,135 Z M127,135 L127,130 C127,128.5 130,128.5 130,130 L130,135 Z M136,135 L136,130 C136,128.5 139,128.5 139,130 L139,135 Z M145,135 L145,130 C145,128.5 148,128.5 148,130 L148,135 Z M154,135 L154,130 C154,128.5 157,128.5 157,130 L157,135 Z M163,135 L163,130 C163,128.5 166,128.5 166,130 L166,135 Z" />
+
+    <!-- Main Mosque Building Facade -->
+    <path android:pathData="M56,138 L194,138 L194,194 L56,194 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="194"
+                android:endY="165"
+                android:startX="56"
+                android:startY="165"
+                android:type="linear">
+                <item android:color="#FFFDF0D5" android:offset="0.0" />
+                <item android:color="#FFE8C897" android:offset="0.52" />
+                <item android:color="#FFA6783F" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Cornice Top Trim & Crenellations -->
+    <path android:fillColor="#FF6B4820" android:pathData="M54,136 L196,136 L196,141 L54,141 Z" />
+    <path android:fillColor="#FFE5BE7D" android:pathData="M107,131 L148,131 L148,137 L107,137 Z" />
+
+    <!-- Glowing Arched Side Windows -->
+    <path android:fillColor="#FF3D2710" android:pathData="M67,194 L67,156 C67,148 77,148 77,156 L77,194 Z" />
+    <path android:fillColor="#FFFFDE8A" android:pathData="M68.8,191 L68.8,158 C68.8,151.5 75.2,151.5 75.2,158 L75.2,191 Z" />
+
+    <path android:fillColor="#FF3D2710" android:pathData="M85,194 L85,156 C85,148 95,148 95,156 L95,194 Z" />
+    <path android:fillColor="#FFFFDE8A" android:pathData="M86.8,191 L86.8,158 C86.8,151.5 93.2,151.5 93.2,158 L93.2,191 Z" />
+
+    <!-- Central Grand Portal Arch -->
+    <path android:fillColor="#FF523415" android:pathData="M111,194 L111,152 C111,141 144,141 144,152 L144,194 Z" />
+    <path android:pathData="M114.5,194 L114.5,155 C114.5,146 140.5,146 140.5,155 L140.5,194 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:centerX="127.5"
+                android:centerY="176"
+                android:gradientRadius="26"
+                android:type="radial">
+                <item android:color="#FFFFF7CE" android:offset="0.0" />
+                <item android:color="#FFFFC857" android:offset="0.65" />
+                <item android:color="#FF9C6621" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Right Arched Windows -->
+    <path android:fillColor="#FF3D2710" android:pathData="M156,194 L156,156 C156,148 166,148 166,156 L166,194 Z" />
+    <path android:fillColor="#FFFFDE8A" android:pathData="M157.8,191 L157.8,158 C157.8,151.5 164.2,151.5 164.2,158 L164.2,191 Z" />
+
+    <path android:fillColor="#FF3D2710" android:pathData="M174,194 L174,156 C174,148 184,148 184,156 L184,194 Z" />
+    <path android:fillColor="#FFFFDE8A" android:pathData="M175.8,191 L175.8,158 C175.8,151.5 182.2,151.5 182.2,158 L182.2,191 Z" />
+
+    <!-- Bottom Fade Into Card Edge so Base Blends Smoothly -->
+    <path android:pathData="M0,176 L240,176 L240,200 L0,200 Z">
+        <aapt:attr name="android:fillColor">
+            <gradient
+                android:endX="120"
+                android:endY="200"
+                android:startX="120"
+                android:startY="176"
+                android:type="linear">
+                <item android:color="#00021A18" android:offset="0.0" />
+                <item android:color="#D9021A18" android:offset="0.82" />
+                <item android:color="#FF021917" android:offset="1.0" />
+            </gradient>
+        </aapt:attr>
+    </path>
+</vector>
