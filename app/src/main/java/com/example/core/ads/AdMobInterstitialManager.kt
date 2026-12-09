@@ -38,6 +38,7 @@ class AdMobInterstitialManager(
   }
 
   fun preloadAd() {
+    if (adUnitId.isBlank()) return
     if (interstitialAd != null || isLoading) return
     if (!AdMobManager.isInitialized.value) {
       scope.launch {
@@ -75,12 +76,16 @@ class AdMobInterstitialManager(
    */
   fun showInterstitialIfReady(activity: Activity?, onComplete: () -> Unit) {
     completedRoundsInSession++
+    if (adUnitId.isBlank()) {
+      onComplete()
+      return
+    }
     val ad = interstitialAd
     val now = SystemClock.elapsedRealtime()
     val cooldownPassed = lastShowTimeMs == 0L || (now - lastShowTimeMs >= MIN_INTERVAL_MS)
     val canShow = completedRoundsInSession >= 2 && ad != null && activity != null && cooldownPassed
 
-    if (!canShow || ad == null || activity == null) {
+    if (!canShow) {
       if (interstitialAd == null) {
         preloadAd()
       }

@@ -19,9 +19,9 @@ object AdMobManager {
 
   private const val TAG = "AdMobManager"
 
-  const val APP_ID = "ca-app-pub-5106987776038143~9402104617"
-  const val PROD_BANNER_AD_UNIT_ID = "ca-app-pub-5106987776038143/1391154977"
-  const val PROD_INTERSTITIAL_AD_UNIT_ID = "ca-app-pub-5106987776038143/1803650344"
+  const val APP_ID = "ca-app-pub-5106987776038143~8605522283"
+  const val PROD_BANNER_AD_UNIT_ID = "ca-app-pub-5106987776038143/1545289910"
+  const val PROD_INTERSTITIAL_AD_UNIT_ID = ""
 
   // Official Google Mobile Ads Test Ad Unit IDs (safe for debug/emulator previews)
   const val TEST_BANNER_AD_UNIT_ID = "ca-app-pub-3940256099942544/9214589741"

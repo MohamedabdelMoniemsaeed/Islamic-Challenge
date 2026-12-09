@@ -38,7 +38,7 @@
         <!-- Google Mobile Ads (AdMob) App ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
-            android:value="ca-app-pub-5106987776038143~9402104617" />
+            android:value="ca-app-pub-5106987776038143~8605522283" />
 
         <activity
             android:name=".MainActivity"

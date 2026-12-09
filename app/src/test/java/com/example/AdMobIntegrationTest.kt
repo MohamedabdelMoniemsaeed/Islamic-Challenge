@@ -30,9 +30,9 @@ class AdMobIntegrationTest {
     assertEquals(AdMobManager.TEST_INTERSTITIAL_AD_UNIT_ID, AdMobManager.resolveInterstitialAdUnitId(isDebug = true))
     assertEquals(AdMobManager.PROD_INTERSTITIAL_AD_UNIT_ID, AdMobManager.resolveInterstitialAdUnitId(isDebug = false))
 
-    assertEquals("ca-app-pub-5106987776038143~9402104617", AdMobConfig.APP_ID)
-    assertEquals("ca-app-pub-5106987776038143/1391154977", AdMobConfig.BANNER_AD_UNIT_ID)
-    assertEquals("ca-app-pub-5106987776038143/1803650344", AdMobInterstitialManager.AD_UNIT_ID)
+    assertEquals("ca-app-pub-5106987776038143~8605522283", AdMobConfig.APP_ID)
+    assertEquals("ca-app-pub-5106987776038143/1545289910", AdMobConfig.BANNER_AD_UNIT_ID)
+    assertEquals("", AdMobInterstitialManager.AD_UNIT_ID)
   }
 
   @Test
